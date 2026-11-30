@@ -93,6 +93,16 @@ in
       # make targets first, variables and files only if no target matches
       zstyle ':completion:*:make::' tag-order targets:
 
+      # Up and Down only walk through history lines that start with the typed text
+      autoload -U up-line-or-beginning-search down-line-or-beginning-search
+      zle -N up-line-or-beginning-search
+      zle -N down-line-or-beginning-search
+      # [A/[B in normal, OA/OB in application cursor mode
+      bindkey '^[[A' up-line-or-beginning-search
+      bindkey '^[OA' up-line-or-beginning-search
+      bindkey '^[[B' down-line-or-beginning-search
+      bindkey '^[OB' down-line-or-beginning-search
+
       # zsh-autosuggestions: skip large buffers (async is the default since 0.7)
       ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=200
 

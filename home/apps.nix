@@ -98,6 +98,42 @@ in
           "Terminal Type" = "xterm-256color";
           Columns = 120;
           Rows = 40;
+          # Cmd and Option with arrows and delete edit the line as in macOS text fields
+          # key "0x<char>-0x<modifiers>"; Action 10 sends Esc + Text, 11 the hex codes
+          "Keyboard Map" = {
+            "0x7f-0x100000" = {
+              Action = 11;
+              Text = "0x15";
+            };
+            "0x7f-0x80000" = {
+              Action = 11;
+              Text = "0x1b 0x7f";
+            };
+            "0xf702-0x280000" = {
+              Action = 10;
+              Text = "b";
+            };
+            "0xf702-0x300000" = {
+              Action = 11;
+              Text = "0x1";
+            };
+            "0xf703-0x280000" = {
+              Action = 10;
+              Text = "f";
+            };
+            "0xf703-0x300000" = {
+              Action = 11;
+              Text = "0x5";
+            };
+            "0xf728-0x0" = {
+              Action = 11;
+              Text = "0x4";
+            };
+            "0xf728-0x80000" = {
+              Action = 10;
+              Text = "d";
+            };
+          };
         }
       )
     ];
