@@ -91,22 +91,11 @@ _: {
       "**/.claude/settings.local.json"
     ];
 
-    includes =
-      # the GitHub email follows the remote, so it stays out of company repos
-      map
-        (url: {
-          condition = "hasconfig:remote.*.url:${url}";
-          path = ./github.gitconfig;
-        })
-        [
-          "git@github.com:*/**"
-          "https://github.com/**"
-          "ssh://git@github.com/**"
-        ]
-      ++ [
-        # Machine-local, untracked settings (e.g. work identities via includeIf);
-        # git silently skips the include if the file does not exist.
-        { path = "~/.local/.gitconfig"; }
-      ];
+    includes = [
+      { path = ./github.gitconfig; }
+      # Machine-local, untracked settings (e.g. work identities via includeIf);
+      # git silently skips the include if the file does not exist.
+      { path = "~/.local/.gitconfig"; }
+    ];
   };
 }

@@ -29,7 +29,7 @@
     let
       username = "mauwii";
 
-      privateMac =
+      mac =
         host:
         nix-darwin.lib.darwinSystem {
           specialArgs = { inherit self username; };
@@ -37,7 +37,6 @@
             ./darwin/configuration.nix
             ./darwin/homebrew.nix
             nix-homebrew.darwinModules.nix-homebrew
-            ./profiles/private.nix
             host
 
             home-manager.darwinModules.home-manager
@@ -56,8 +55,8 @@
     {
       # named like the host name that each file in hosts/ sets
       darwinConfigurations = {
-        atlas = privateMac ./hosts/atlas.nix;
-        kronos = privateMac ./hosts/kronos.nix;
+        atlas = mac ./hosts/atlas.nix;
+        kronos = mac ./hosts/kronos.nix;
       };
     };
 }

@@ -10,19 +10,18 @@ Nix configures, Homebrew delivers the programs, both declared here.
 | --- | --- |
 | [`flake.nix`](flake.nix) | Inputs (nixpkgs-unstable, nix-darwin, home-manager, nix-homebrew), user, one configuration per Mac |
 | [`darwin/configuration.nix`](darwin/configuration.nix) | System settings: user, shells |
-| [`darwin/homebrew.nix`](darwin/homebrew.nix) | Homebrew itself, formulae, casks and App Store apps for all Macs |
-| [`profiles/private.nix`](profiles/private.nix) | What only private Macs get: apps, Cline, default git email |
+| [`darwin/homebrew.nix`](darwin/homebrew.nix) | Homebrew itself, formulae, casks and App Store apps |
 | [`hosts/atlas.nix`](hosts/atlas.nix) | M4 Max: host name, CleanMyMac with license (cask) |
 | [`hosts/kronos.nix`](hosts/kronos.nix) | M2 Max: host name, CleanMyMac from the App Store |
 | [`home/default.nix`](home/default.nix) | home-manager entry point: imports, XDG, session variables |
 | [`home/apps.nix`](home/apps.nix) | Defaults of GUI apps: iTerm2 updater, default profile (Dynamic Profile) |
-| [`home/zsh.nix`](home/zsh.nix) | zsh: history, completion, plugins, aliases |
+| [`home/zsh.nix`](home/zsh.nix) | zsh: history, completion, plugins, aliases, LM Studio CLI in the PATH |
 | [`home/starship.nix`](home/starship.nix) | Starship prompt, settings in [`home/starship.toml`](home/starship.toml) |
-| [`home/git.nix`](home/git.nix) | git settings, identity per remote, SSH commit signing, global ignores |
+| [`home/git.nix`](home/git.nix) | git settings, identity, SSH commit signing, global ignores |
 | [`home/cli.nix`](home/cli.nix) | bat (also as man pager), direnv (with nix-direnv), eza, topgrade |
 | [`home/dev.nix`](home/dev.nix) | gh, npm prefix, tenv |
 | [`home/docker.nix`](home/docker.nix) | Docker CLI with colima as runtime (launchd agent) |
-| [`home/editors.nix`](home/editors.nix) | neovim (config in [`home/nvim/`](home/nvim/), plugins from nixpkgs), VSCodium |
+| [`home/editors.nix`](home/editors.nix) | neovim (config in [`home/nvim/`](home/nvim/), plugins from nixpkgs), VSCodium with Cline |
 | [`home/keyboard.nix`](home/keyboard.nix) | macOS system hotkeys (window switching) |
 | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Hooks: whitespace, YAML, gitleaks, actionlint, nixfmt, statix, deadnix |
 | [`statix.toml`](statix.toml) | statix lints that do not fit the repo style |
@@ -105,8 +104,8 @@ formula at once.
 [AGENTS.md](AGENTS.md) describes the workflow, written so that an LLM can
 follow it.
 
-- Programs go into [`darwin/homebrew.nix`](darwin/homebrew.nix) (all Macs) or
-  [`profiles/private.nix`](profiles/private.nix). `brew install` by hand makes
+- Programs go into [`darwin/homebrew.nix`](darwin/homebrew.nix), or into one
+  Mac's file in [`hosts/`](hosts/). `brew install` by hand makes
   the next switch abort, and so does an App Store app missing in `masApps`.
 - Configuration goes into a home-manager module (`programs.<name>`, search the
   [options](https://home-manager-options.extranix.com/)) in [`home/`](home/).
@@ -128,9 +127,6 @@ apps like Signal refuse data written by a newer version.
 
 2. Clone this repository to `~/git/mauwii/nix-config`. A new Mac needs a file
    in [`hosts/`](hosts/) and a configuration in [`flake.nix`](flake.nix).
-   `profiles/private.nix` is only for private Macs; a work Mac needs a
-   configuration without it, and the email rule
-   from [Work Macs](#work-macs).
 3. Move the shell files that the Nix installer modified out of the way,
    otherwise nix-darwin refuses to overwrite them:
 
@@ -151,27 +147,6 @@ apps like Signal refuse data written by a newer version.
    to commit without it. A new key must also replace the one in
    `allowedSigners` in [`home/git.nix`](home/git.nix) and be added to GitHub
    as a signing key.
-
-## Work Macs
-
-git takes the GitHub email only in repos with a remote on GitHub and refuses
-to commit where it knows no email. Add the company email to the untracked
-`~/.local/.gitconfig`, for every SSH and HTTPS form of the host. Without it,
-a company repo with a second remote on GitHub commits with the GitHub email.
-
-```ini
-[includeIf "hasconfig:remote.*.url:git@gitlab.example.com:*/**"]
-  path = ~/.local/work.gitconfig
-[includeIf "hasconfig:remote.*.url:https://gitlab.example.com/**"]
-  path = ~/.local/work.gitconfig
-[includeIf "hasconfig:remote.*.url:ssh://git@gitlab.example.com/**"]
-  path = ~/.local/work.gitconfig
-# with a port; not `gitlab.example.com*/**`, that also matches other hosts
-[includeIf "hasconfig:remote.*.url:ssh://git@gitlab.example.com:*/**"]
-  path = ~/.local/work.gitconfig
-```
-
-`~/.local/work.gitconfig` then holds the `email` in a `[user]` section.
 
 ## Good to know
 

@@ -26,7 +26,6 @@
     # never "uninstall" or "zap", they can delete App Store apps
     onActivation.cleanup = "check";
 
-    # for all Macs, private ones are in profiles/private.nix
     brews = [
       # build tools
       "cmake"
@@ -70,12 +69,17 @@
     ];
 
     casks = [
+      "brave-browser"
+      "calibre"
       "claude"
       "claude-code@latest"
       # used by iTerm2, VSCodium and the starship symbols
       "font-fira-code-nerd-font"
       "iterm2"
+      "lm-studio"
+      "signal"
       "sonarqube-cli"
+      "steam"
       "utm"
       "vlc"
       "vscodium"
@@ -86,8 +90,15 @@
       "Amphetamine" = 937984704;
       "Dark Reader for Safari" = 1438243180;
       "iStat Menus" = 6499559693;
+      # iWork with the iOS IDs: Apple took the old Mac apps (409…) off sale in 2026
+      "Keynote" = 361285480;
+      "Logic Pro" = 634148309;
+      "Numbers" = 361304891;
+      "Pages" = 361309726;
       "Strongbox" = 897283731;
+      "Telegram" = 747648890;
       "Wipr" = 1662217862;
+      "WireGuard" = 1451685025;
       "Xcode" = 497799835;
     };
   };

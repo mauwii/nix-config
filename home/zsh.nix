@@ -114,6 +114,9 @@ in
       fi
 
       export MAKEFLAGS="-j$(sysctl -n hw.ncpu)"
+
+      # LM Studio CLI (lms); via the array, so `typeset -U path` drops duplicates
+      path+=("$HOME/.lmstudio/bin")
     '';
   };
 }
