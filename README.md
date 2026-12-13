@@ -8,7 +8,7 @@ Nix configures, Homebrew delivers the programs, both declared here.
 
 | Path | Purpose |
 | --- | --- |
-| [`flake.nix`](flake.nix) | Inputs (nixpkgs-unstable, nix-darwin, home-manager, nix-homebrew), user, one configuration per Mac |
+| [`flake.nix`](flake.nix) | Inputs (nixpkgs-unstable, nix-darwin, home-manager, nix-homebrew, caveman), user, one configuration per Mac |
 | [`darwin/configuration.nix`](darwin/configuration.nix) | System settings: user, shells |
 | [`darwin/homebrew.nix`](darwin/homebrew.nix) | Homebrew itself, formulae, casks and App Store apps |
 | [`hosts/atlas.nix`](hosts/atlas.nix) | M4 Max: host name, CleanMyMac with license (cask) |
@@ -23,6 +23,7 @@ Nix configures, Homebrew delivers the programs, both declared here.
 | [`home/docker.nix`](home/docker.nix) | Docker CLI with colima as runtime (launchd agent) |
 | [`home/editors.nix`](home/editors.nix) | neovim (config in [`home/nvim/`](home/nvim/), plugins from nixpkgs), VSCodium with Cline and godot-tools |
 | [`home/keyboard.nix`](home/keyboard.nix) | macOS system hotkeys (window switching) |
+| [`home/opencode.nix`](home/opencode.nix) | opencode with a model from LM Studio, plugins caveman, ponytail, superpowers, global agent rules in [`home/agent-rules.md`](home/agent-rules.md) |
 | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Hooks: whitespace, YAML, gitleaks, actionlint, nixfmt, statix, deadnix |
 | [`statix.toml`](statix.toml) | statix lints that do not fit the repo style |
 | [`.github/`](.github/) | CI, weekly update PRs, Dependabot |

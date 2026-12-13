@@ -61,6 +61,8 @@
       "mas"
 
       "node"
+      # coding agent in the terminal, configured in home/opencode.nix
+      "opencode"
       # runs the language server of SonarLint, see home/editors.nix
       "openjdk@21"
       # global interpreter for ad-hoc scripts; projects use uv
