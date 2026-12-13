@@ -75,6 +75,7 @@
       "claude-code@latest"
       # used by iTerm2, VSCodium and the starship symbols
       "font-fira-code-nerd-font"
+      "godot"
       "iterm2"
       "lm-studio"
       "signal"

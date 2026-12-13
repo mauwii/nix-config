@@ -29,6 +29,8 @@
         detachhead.basedpyright
         docker.docker
         editorconfig.editorconfig
+        # GDScript: language server, debugger and formatter for Godot
+        geequlim.godot-tools
         github.vscode-github-actions
         jnoortheen.nix-ide
         mads-hartmann.bash-ide-vscode
@@ -86,6 +88,10 @@
         "git.confirmSync" = false;
         # GUI apps do not always get the PATH of the shell
         "git.path" = "/opt/homebrew/bin/git";
+        # GUI apps do not always get the PATH of the shell
+        "godotTools.editorPath.godot4" = "/opt/homebrew/bin/godot";
+        # start the language server without the Godot editor open
+        "godotTools.lsp.headless" = true;
         "redhat.telemetry.enabled" = false;
         # the universal sonarlint VSIX bundles no JRE
         "sonarlint.ls.javaHome" = "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home";
