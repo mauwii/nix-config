@@ -77,6 +77,7 @@
       "font-fira-code-nerd-font"
       "godot"
       "iterm2"
+      "keka"
       "lm-studio"
       "signal"
       "sonarqube-cli"
