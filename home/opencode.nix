@@ -1,8 +1,4 @@
-{ self, ... }:
-let
-  caveman = self.inputs.caveman;
-in
-{
+_: {
   programs.opencode = {
     enable = true;
     package = null; # Homebrew delivers it
@@ -20,20 +16,12 @@ in
         };
       };
       plugin = [
-        "${caveman}/src/plugins/opencode"
         # unpinned on purpose: opencode fetches the newest on every start
         "@dietrichgebert/ponytail@latest"
         "superpowers@git+https://github.com/obra/superpowers.git"
       ];
     };
 
-    # caveman's always-on rules; its installer would write them to AGENTS.md
-    context =
-      builtins.readFile "${caveman}/src/rules/caveman-activate.md"
-      + "\n"
-      + builtins.readFile ./agent-rules.md;
+    context = ./agent-rules.md;
   };
-
-  # `programs.opencode.commands` links only Nix paths, not a store path string
-  xdg.configFile."opencode/commands".source = "${caveman}/src/plugins/opencode/commands";
 }

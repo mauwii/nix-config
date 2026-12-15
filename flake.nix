@@ -16,12 +16,6 @@
 
     # installs Homebrew itself, the homebrew module of nix-darwin only uses it
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
-
-    # caveman's opencode plugin has no package, opencode loads it from the source tree
-    caveman = {
-      url = "github:JuliusBrussee/caveman";
-      flake = false;
-    };
   };
 
   outputs =
