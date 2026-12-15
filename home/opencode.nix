@@ -10,7 +10,7 @@ in
 
     settings = {
       model = "lmstudio/qwen/qwen4-35b-a3b";
-      # OpenCode discovers LM Studio models on their own; only the overrides discovery cannot provide
+      # OpenCode discovers LM Studio models on its own; only the overrides discovery cannot provide
       providers.lmstudio.models."qwen/qwen4-35b-a3b" = {
         limit = {
           context = contextLength;
@@ -32,6 +32,17 @@ in
         # a branch, so OpenCode picks up new commits on startup and every 24 hours
         "github:obra/superpowers#main"
       ];
+      # from nixpkgs: it bundles Chromium, the Homebrew formula has no browser
+      mcp.servers.playwright = {
+        type = "local";
+        # vision adds clicks by coordinates, needed for WebGL canvases
+        command = [
+          "${pkgs.playwright-mcp}/bin/playwright-mcp"
+          "--caps"
+          "vision"
+          "--headless"
+        ];
+      };
     };
 
     context = ./agent-rules.md;
