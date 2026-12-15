@@ -23,7 +23,7 @@ Nix configures, Homebrew delivers the programs, both declared here.
 | [`home/docker.nix`](home/docker.nix) | Docker CLI with colima as runtime (launchd agent) |
 | [`home/editors.nix`](home/editors.nix) | neovim (config in [`home/nvim/`](home/nvim/), plugins from nixpkgs), VSCodium with godot-tools |
 | [`home/keyboard.nix`](home/keyboard.nix) | macOS system hotkeys (window switching) |
-| [`home/opencode.nix`](home/opencode.nix) | opencode with a model from LM Studio (Qwen4, its reasoning settings in LM Studio), plugins ponytail, superpowers, Playwright MCP with headless Chromium from nixpkgs, global agent rules in [`home/agent-rules.md`](home/agent-rules.md) |
+| [`home/opencode.nix`](home/opencode.nix) | opencode with a model from LM Studio (Qwen4, its reasoning settings in LM Studio), plugins ponytail, superpowers, MCP servers (see [MCP servers](#mcp-servers)), global agent rules in [`home/agent-rules.md`](home/agent-rules.md) |
 | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Hooks: whitespace, YAML, gitleaks, actionlint, nixfmt, statix, deadnix |
 | [`statix.toml`](statix.toml) | statix lints that do not fit the repo style |
 | [`.github/`](.github/) | CI, weekly update PRs, Dependabot |
@@ -99,6 +99,36 @@ the error lists; otherwise each retry of the rollback steps one generation
 further back, while the system stays where it was. Never run the
 `brew bundle cleanup --force` it suggests: it removes every unlisted cask and
 formula at once.
+
+## MCP servers
+
+[`home/opencode.nix`](home/opencode.nix) configures these for OpenCode:
+
+| Server | What it does | Sign-in |
+| --- | --- | --- |
+| Playwright | Browses the web for the agent, Chromium from nixpkgs | none |
+| GitHub | Repos, pull requests, issues, Actions runs | PAT, see below |
+| SonarQube | Quality gates and issues of SonarCloud | OAuth sign-in |
+| MobileBuildMCP | Xcode builds, simulators and UI tests | none |
+
+GitHub and SonarQube run on their vendor's servers. Playwright and
+MobileBuildMCP run locally; MobileBuildMCP ships as the pinned release
+binary in [`home/opencode.nix`](home/opencode.nix).
+
+- **GitHub**: create a [fine-grained token](https://github.com/settings/personal-access-tokens)
+  for the repositories the agent should reach and copy it. Then store it in
+  the untracked `~/.local/github-mcp-token`, readable only by you, and
+  restart the service; a token never goes into this repository:
+
+  ```sh
+  (umask 077; pbpaste > ~/.local/github-mcp-token)
+  opencode service restart
+  ```
+
+  OpenCode reads the file through `{file:...}` in its config when it loads.
+- **SonarQube**: no token to store. Run `/mcps` in OpenCode once and sign in
+  with your SonarCloud account; Sonar approves OpenCode as an OAuth client.
+- `opencode mcp list` shows the state of every server.
 
 ## Adding software
 
