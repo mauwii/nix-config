@@ -21,7 +21,7 @@ Nix configures, Homebrew delivers the programs, both declared here.
 | [`home/cli.nix`](home/cli.nix) | bat (also as man pager), direnv (with nix-direnv), eza, topgrade |
 | [`home/dev.nix`](home/dev.nix) | gh, npm prefix, tenv |
 | [`home/docker.nix`](home/docker.nix) | Docker CLI with colima as runtime (launchd agent) |
-| [`home/editors.nix`](home/editors.nix) | neovim (config in [`home/nvim/`](home/nvim/), plugins from nixpkgs), VSCodium with Cline and godot-tools |
+| [`home/editors.nix`](home/editors.nix) | neovim (config in [`home/nvim/`](home/nvim/), plugins from nixpkgs), VSCodium with godot-tools |
 | [`home/keyboard.nix`](home/keyboard.nix) | macOS system hotkeys (window switching) |
 | [`home/opencode.nix`](home/opencode.nix) | opencode with a model from LM Studio (Qwen4, its reasoning settings in LM Studio), plugins ponytail, superpowers, Playwright MCP with headless Chromium from nixpkgs, global agent rules in [`home/agent-rules.md`](home/agent-rules.md) |
 | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Hooks: whitespace, YAML, gitleaks, actionlint, nixfmt, statix, deadnix |
