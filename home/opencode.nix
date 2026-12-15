@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 let
   # LM Studio loads the model with this context, opencode compacts below it
-  contextLength = 256000;
+  contextLength = 384000;
   # the vendor's Homebrew tap fails Homebrew 6 tap trust in the sudo activation; both Macs are aarch64
   mobilebuildmcp = pkgs.stdenvNoCC.mkDerivation {
     pname = "mobilebuildmcp";
@@ -104,11 +104,11 @@ in
           operation.fields = [
             {
               key = "ext.virtualModel.customField.qwen.qwen435bA3b.reasoningEffort";
-              value = "xhigh";
+              value = "high";
             }
             {
               key = "ext.virtualModel.customField.qwen.qwen435bA3b.preserveThinking";
-              value = false;
+              value = true;
             }
           ];
           load.fields = [
