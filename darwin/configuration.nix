@@ -22,6 +22,10 @@
   # home-manager runs compinit (with a cached dump), don't run it twice
   programs.zsh.enableCompletion = false;
 
+  # system-wide, so they cannot live in home-manager
+  networking.applicationFirewall.enable = true;
+  system.defaults.SoftwareUpdate.AutomaticallyInstallMacOSUpdates = true;
+
   system.configurationRevision = self.rev or self.dirtyRev or null;
 
   # Do not change without reading the nix-darwin release notes

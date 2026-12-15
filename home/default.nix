@@ -8,6 +8,7 @@
     ./editors.nix
     ./git.nix
     ./keyboard.nix
+    ./macos.nix
     ./opencode.nix
     ./starship.nix
     ./zsh.nix

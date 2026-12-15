@@ -76,6 +76,23 @@ in
     "Default Bookmark Guid" = itermProfileGuid;
   };
 
+  # Finder reads these at start, so they apply after `killall Finder` or a re-login
+  targets.darwin.defaults."com.apple.finder" = {
+    FXPreferredViewStyle = "Nlsv"; # list view
+    NewWindowTarget = "PfHm"; # home folder
+    FXRemoveOldTrashItems = true;
+    ShowStatusBar = true;
+    _FXSortFoldersFirst = true;
+    FinderSpawnTab = false;
+    ShowRecentTags = false;
+  };
+  targets.darwin.defaults."com.apple.desktopservices".DSDontWriteUSBStores = true;
+
+  targets.darwin.defaults."com.apple.ActivityMonitor" = {
+    IconType = 6; # CPU history in the Dock icon
+    UpdatePeriod = 2;
+  };
+
   # iTerm2 only reads Dynamic Profiles, so the read-only link into the store works
   home.file."Library/Application Support/iTerm2/DynamicProfiles/nix.json".text = builtins.toJSON {
     Profiles = [

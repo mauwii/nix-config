@@ -8,4 +8,29 @@
     # apply now instead of at the next login
     run /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
   '';
+
+  targets.darwin.defaults.NSGlobalDomain = {
+    # Tab moves the focus to every control, not only to text fields
+    AppleKeyboardUIMode = 2;
+    NSAutomaticSpellingCorrectionEnabled = false;
+    WebAutomaticSpellingCorrectionEnabled = false;
+    # check spelling in German instead of guessing the language; KB_* is what System Settings shows
+    NSSpellCheckerAutomaticallyIdentifiesLanguages = false;
+    NSPreferredSpellServerLanguage = "de";
+    KB_SpellingLanguage = {
+      KB_SpellingLanguage = [
+        "de"
+        "Apple"
+      ];
+      KB_SpellingLanguageIsAutomatic = false;
+    };
+    NSUserQuotesArray = [
+      "„"
+      "“"
+      "'"
+      "'"
+    ];
+    KB_DoubleQuoteOption = "„abc“";
+    KB_SingleQuoteOption = "'abc'";
+  };
 }

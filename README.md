@@ -9,12 +9,12 @@ Nix configures, Homebrew delivers the programs, both declared here.
 | Path | Purpose |
 | --- | --- |
 | [`flake.nix`](flake.nix) | Inputs (nixpkgs-unstable, nix-darwin, home-manager, nix-homebrew), user, one configuration per Mac |
-| [`darwin/configuration.nix`](darwin/configuration.nix) | System settings: user, shells |
+| [`darwin/configuration.nix`](darwin/configuration.nix) | System settings: user, shells, firewall, automatic macOS updates |
 | [`darwin/homebrew.nix`](darwin/homebrew.nix) | Homebrew itself, formulae, casks and App Store apps |
 | [`hosts/atlas.nix`](hosts/atlas.nix) | M4 Max: host name, CleanMyMac with license (cask) |
 | [`hosts/kronos.nix`](hosts/kronos.nix) | M2 Max: host name, CleanMyMac from the App Store |
 | [`home/default.nix`](home/default.nix) | home-manager entry point: imports, XDG, session variables |
-| [`home/apps.nix`](home/apps.nix) | Defaults of GUI apps: iTerm2 updater, default profile (Dynamic Profile) |
+| [`home/apps.nix`](home/apps.nix) | Defaults of GUI apps: iTerm2 updater, default profile (Dynamic Profile), Finder, Activity Monitor |
 | [`home/zsh.nix`](home/zsh.nix) | zsh: history, completion, plugins, aliases, LM Studio CLI in the PATH |
 | [`home/starship.nix`](home/starship.nix) | Starship prompt, settings in [`home/starship.toml`](home/starship.toml) |
 | [`home/git.nix`](home/git.nix) | git settings, identity, SSH commit signing, global ignores |
@@ -22,7 +22,8 @@ Nix configures, Homebrew delivers the programs, both declared here.
 | [`home/dev.nix`](home/dev.nix) | gh, npm prefix, tenv |
 | [`home/docker.nix`](home/docker.nix) | Docker CLI with colima as runtime (launchd agent) |
 | [`home/editors.nix`](home/editors.nix) | neovim (config in [`home/nvim/`](home/nvim/), plugins from nixpkgs), VSCodium with godot-tools |
-| [`home/keyboard.nix`](home/keyboard.nix) | macOS system hotkeys (window switching) |
+| [`home/keyboard.nix`](home/keyboard.nix) | macOS system hotkeys (window switching), keyboard navigation, spelling and quotes |
+| [`home/macos.nix`](home/macos.nix) | macOS settings: appearance, windows, menu bar, trackpad, screen saver |
 | [`home/opencode.nix`](home/opencode.nix) | opencode with a model from LM Studio (Qwen4, its reasoning settings in LM Studio), plugins ponytail, superpowers, MCP servers (see [MCP servers](#mcp-servers)), global agent rules in [`home/agent-rules.md`](home/agent-rules.md) |
 | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Hooks: whitespace, YAML, gitleaks, actionlint, nixfmt, statix, deadnix |
 | [`statix.toml`](statix.toml) | statix lints that do not fit the repo style |
