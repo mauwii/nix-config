@@ -10,8 +10,6 @@
   '';
 
   targets.darwin.defaults.NSGlobalDomain = {
-    # Tab moves the focus to every control, not only to text fields
-    AppleKeyboardUIMode = 2;
     NSAutomaticSpellingCorrectionEnabled = false;
     WebAutomaticSpellingCorrectionEnabled = false;
     # check spelling in German instead of guessing the language; KB_* is what System Settings shows
@@ -24,13 +22,5 @@
       ];
       KB_SpellingLanguageIsAutomatic = false;
     };
-    NSUserQuotesArray = [
-      "„"
-      "“"
-      "'"
-      "'"
-    ];
-    KB_DoubleQuoteOption = "„abc“";
-    KB_SingleQuoteOption = "'abc'";
   };
 }
