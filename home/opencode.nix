@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 let
-  # LM Studio loads the model with this context, opencode compacts below it
-  contextLength = 384000;
+  # LM Studio loads the model with this context, opencode compacts below it; 3 agents of this size ran on UD-Q4_K_M without swap
+  contextLength = 262144;
   # the vendor's Homebrew tap fails Homebrew 6 tap trust in the sudo activation; both Macs are aarch64
   mobilebuildmcp = pkgs.stdenvNoCC.mkDerivation {
     pname = "mobilebuildmcp";
@@ -27,21 +27,14 @@ in
     package = null; # Homebrew delivers it
 
     settings = {
-      model = "lmstudio/qwen/qwen4-35b-a3b";
+      # Unsloth's calibrated build: closer to BF16 than LM Studio's static Q4_K_M, and needed fewer tokens
+      model = "lmstudio/unsloth/qwen4-35b-a3b";
       # OpenCode discovers LM Studio models on its own; only the overrides discovery cannot provide
-      providers.lmstudio.models."qwen/qwen4-35b-a3b" = {
+      providers.lmstudio.models."unsloth/qwen4-35b-a3b" = {
         limit = {
           context = contextLength;
           # Qwen's recommended answer length: its thinking outgrows the default 32000; opencode clamps it to the free context
           output = 131072;
-        };
-        # Qwen's thinking-mode sampling; LM Studio would use its own defaults
-        settings = {
-          temperature = 1.0;
-          top_p = 0.92;
-          top_k = 40;
-          # Qwen's fix for endless repetition in thinking loops; higher values risk language mixing
-          presence_penalty = 1.5;
         };
       };
       plugins = [
@@ -95,30 +88,35 @@ in
     context = ./agent-rules.md;
   };
 
-  # LM Studio's API has no field for these and its UI rewrites the file, so a copy instead of a read-only link
+  # LM Studio's API has no field for these load settings and its UI rewrites the file, so a copy instead of a read-only link
   home.activation.lmstudioQwen = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run install -D -m 644 ${
       pkgs.writeText "qwen4-35b-a3b.json" (
         builtins.toJSON {
           preset = "";
-          operation.fields = [
-            {
-              key = "ext.virtualModel.customField.qwen.qwen435bA3b.reasoningEffort";
-              value = "high";
-            }
-            {
-              key = "ext.virtualModel.customField.qwen.qwen435bA3b.preserveThinking";
-              value = true;
-            }
-          ];
+          operation.fields = [ ];
           load.fields = [
             {
               key = "llm.load.contextLength";
               value = contextLength;
             }
+            # main session plus two subagents, so all contexts stay in RAM; a fourth request waits
+            {
+              key = "llm.load.numParallelSessions";
+              value = 3;
+            }
+            # Splash refuses to load without a DFlash2 draft; this one is Splash's own and faster on long context than RadixArk's
+            {
+              key = "llm.load.llama.speculativeDecoding.draftDflashSidecar";
+              value = true;
+            }
+            {
+              key = "llm.load.llama.speculativeDecoding.draftModel";
+              value = "incoai/Qwen4-35B-A3B-DFlash2";
+            }
           ];
         }
       )
-    } "$HOME/.lmstudio/.internal/user-concrete-model-default-config/qwen/qwen4-35b-a3b.json"
+    } "$HOME/.lmstudio/.internal/user-concrete-model-default-config/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf.json"
   '';
 }

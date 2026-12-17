@@ -24,7 +24,7 @@ Nix configures, Homebrew delivers the programs, both declared here.
 | [`home/editors.nix`](home/editors.nix) | neovim (config in [`home/nvim/`](home/nvim/), plugins from nixpkgs), VSCodium with godot-tools |
 | [`home/keyboard.nix`](home/keyboard.nix) | macOS system hotkeys (window switching), spelling |
 | [`home/macos.nix`](home/macos.nix) | macOS settings: appearance, windows, menu bar clock, trackpad, battery percentage |
-| [`home/opencode.nix`](home/opencode.nix) | opencode with a model from LM Studio (Qwen4, its reasoning settings in LM Studio), plugins ponytail, superpowers, MCP servers (see [MCP servers](#mcp-servers)), global agent rules in [`home/agent-rules.md`](home/agent-rules.md) |
+| [`home/opencode.nix`](home/opencode.nix) | opencode with a model from LM Studio (Qwen4 UD-Q4_K_M from Unsloth; its context length, parallel sessions and DFlash2 draft in LM Studio), plugins ponytail, superpowers, MCP servers (see [MCP servers](#mcp-servers)), global agent rules in [`home/agent-rules.md`](home/agent-rules.md) |
 | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Hooks: whitespace, YAML, gitleaks, actionlint, nixfmt, statix, deadnix |
 | [`statix.toml`](statix.toml) | statix lints that do not fit the repo style |
 | [`.github/`](.github/) | CI, weekly update PRs, Dependabot |
