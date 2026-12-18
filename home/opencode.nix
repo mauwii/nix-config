@@ -6,10 +6,14 @@
   ...
 }:
 let
-  # only atlas has the RAM for this model (33 GB); kronos (32 GB) needs its own benchmark first
-  localModel = osConfig.networking.hostName == "atlas";
+  # only atlas has the RAM for Qwen4 (33 GB)
+  qwen = osConfig.networking.hostName == "atlas";
+  # kronos (32 GB) tries SmolSwarm-9B, a Qwen3.5-9B tuned for agent teams
+  smolSwarm = osConfig.networking.hostName == "kronos";
   # LM Studio loads the model with this context, opencode compacts below it; 3 agents of this size ran on UD-Q4_K_M without swap
   contextLength = 262144;
+  # SmolSwarm's training runs went up to this length; LM Studio shares it between its 4 parallel sessions
+  smolSwarmContext = 131072;
   # the vendor's Homebrew tap fails Homebrew 6 tap trust in the sudo activation; both Macs are aarch64
   mobilebuildmcp = pkgs.stdenvNoCC.mkDerivation {
     pname = "mobilebuildmcp";
@@ -39,13 +43,22 @@ in
 
     settings = {
       # Unsloth's calibrated build: closer to BF16 than LM Studio's static Q4_K_M, and needed fewer tokens
-      model = lib.mkIf localModel "lmstudio/unsloth/qwen4-35b-a3b";
+      # on kronos the Q8_0 of HuggingFaceSwarms/SmolSwarm-9B-GGUF, the quant its authors run
+      model =
+        if qwen then "lmstudio/unsloth/qwen4-35b-a3b" else lib.mkIf smolSwarm "lmstudio/smolswarm-9b";
       # OpenCode discovers LM Studio models on its own; only the overrides discovery cannot provide
-      providers.lmstudio.models."unsloth/qwen4-35b-a3b" = lib.mkIf localModel {
+      providers.lmstudio.models."unsloth/qwen4-35b-a3b" = lib.mkIf qwen {
         limit = {
           context = contextLength;
           # Qwen's recommended answer length: its thinking outgrows the default 32000; opencode clamps it to the free context
           output = 131072;
+        };
+      };
+      providers.lmstudio.models."smolswarm-9b" = lib.mkIf smolSwarm {
+        limit = {
+          context = smolSwarmContext;
+          # opencode's default, but limit requires it next to context
+          output = 32000;
         };
       };
       # pinned in flake.nix; plugins run with the user's rights
@@ -132,7 +145,7 @@ in
   };
 
   # LM Studio's API has no field for these load settings and its UI rewrites the file, so a copy instead of a read-only link
-  home.activation.lmstudioQwen = lib.mkIf localModel (
+  home.activation.lmstudioQwen = lib.mkIf qwen (
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       # LM Studio downloads the model files, not Nix; say which are missing before opencode fails without a model
       for f in models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf models/incoai/Qwen4-35B-A3B-DFlash2; do
@@ -190,6 +203,61 @@ in
           }
         )
       } "$HOME/.lmstudio/.internal/user-concrete-model-default-config/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf.json"
+    ''
+  );
+
+  # same as for Qwen: a copy, since LM Studio's UI rewrites the file
+  home.activation.lmstudioSmolSwarm = lib.mkIf smolSwarm (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      [[ -e "$HOME/.lmstudio/models/HuggingFaceSwarms/SmolSwarm-9B-GGUF/SmolSwarm-9B-Q8_0.gguf" ]] \
+        || warnEcho "LM Studio lacks SmolSwarm-9B-Q8_0.gguf: lms get https://huggingface.co/HuggingFaceSwarms/SmolSwarm-9B-GGUF/blob/main/SmolSwarm-9B-Q8_0.gguf"
+      run install -D -m 644 ${
+        pkgs.writeText "smolswarm-9b.json" (
+          builtins.toJSON {
+            preset = "";
+            operation.fields = [
+              # trained and evaluated without thinking, but the template thinks unless told otherwise; opencode sends no reasoning_effort
+              {
+                key = "llm.prediction.reasoning.enableThinking";
+                value = false;
+              }
+              # the model's generation_config.json (temperature 1.0, top_p 1.0, top_k 40 as in LM Studio); LM Studio ignores the GGUF's copy
+              {
+                key = "llm.prediction.temperature";
+                value = 1.0;
+              }
+              {
+                key = "llm.prediction.topPSampling";
+                value = {
+                  checked = false;
+                  value = 1.0;
+                };
+              }
+              # unchecked, LM Studio sends no min_p and llama-server falls back to 0.05
+              {
+                key = "llm.prediction.minPSampling";
+                value = {
+                  checked = true;
+                  value = 0.0;
+                };
+              }
+              {
+                key = "llm.prediction.repeatPenalty";
+                value = {
+                  checked = false;
+                  value = 1.0;
+                };
+              }
+            ];
+            load.fields = [
+              {
+                key = "llm.load.contextLength";
+                value = smolSwarmContext;
+              }
+            ];
+          }
+        )
+      } "$HOME/.lmstudio/.internal/user-concrete-model-default-config/HuggingFaceSwarms/SmolSwarm-9B-GGUF/SmolSwarm-9B-Q8_0.gguf.json"
     ''
   );
 }
