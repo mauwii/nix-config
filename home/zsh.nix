@@ -102,9 +102,13 @@ in
       bindkey '^[OA' up-line-or-beginning-search
       bindkey '^[[B' down-line-or-beginning-search
       bindkey '^[OB' down-line-or-beginning-search
+      # Shift+Tab steps back through the completion menu
+      bindkey '^[[Z' reverse-menu-complete
 
       # zsh-autosuggestions: skip large buffers (async is the default since 0.7)
       ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=200
+      # after menu selection the default wrapper restores the suggestion of the old buffer
+      ZSH_AUTOSUGGEST_CLEAR_WIDGETS+=(expand-or-complete reverse-menu-complete)
 
       # VSCodium for local sessions, neovim over SSH
       if [[ -z $SSH_CONNECTION ]] && (( $+commands[codium] )); then
