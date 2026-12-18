@@ -22,6 +22,9 @@
 
   home.sessionPath = [ "$HOME/.local/bin" ];
 
+  # iTerm2 sets no LANG, and without UTF-8 zsh counts the prompt glyphs in bytes and misdraws the line
+  home.language.base = "en_US.UTF-8";
+
   home.sessionVariables = {
     CLICOLOR = "1";
     # git only sets its own LESS=FRX when LESS is unset, so keep the quit-if-one-screen
