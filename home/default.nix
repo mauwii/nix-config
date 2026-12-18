@@ -2,6 +2,7 @@
 {
   imports = [
     ./apps.nix
+    ./claude-code.nix
     ./cli.nix
     ./dev.nix
     ./docker.nix

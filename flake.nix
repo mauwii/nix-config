@@ -16,6 +16,20 @@
 
     # installs Homebrew itself, the homebrew module of nix-darwin only uses it
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
+
+    # agent plugins for opencode and Claude Code: pinned, so new code arrives only through the reviewed flake.lock PR
+    superpowers = {
+      url = "github:obra/superpowers";
+      flake = false;
+    };
+    ponytail = {
+      url = "github:DietrichGebert/ponytail";
+      flake = false;
+    };
+    caveman = {
+      url = "github:JuliusBrussee/caveman";
+      flake = false;
+    };
   };
 
   outputs =

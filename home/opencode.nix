@@ -1,6 +1,7 @@
 {
   lib,
   pkgs,
+  self,
   osConfig,
   ...
 }:
@@ -47,11 +48,10 @@ in
           output = 131072;
         };
       };
+      # pinned in flake.nix; plugins run with the user's rights
       plugins = [
-        # unpinned on purpose: opencode fetches the newest on every start
-        "@dietrichgebert/ponytail@latest"
-        # a branch, so OpenCode picks up new commits on startup and every 24 hours
-        "github:obra/superpowers#main"
+        "${self.inputs.ponytail}"
+        "${self.inputs.superpowers}"
       ];
       # sessions never go to opencode.ai
       share = "disabled";

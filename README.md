@@ -8,7 +8,7 @@ Nix configures, Homebrew delivers the programs, both declared here.
 
 | Path | Purpose |
 | --- | --- |
-| [`flake.nix`](flake.nix) | Inputs (nixpkgs-unstable, nix-darwin, home-manager, nix-homebrew), user, one configuration per Mac |
+| [`flake.nix`](flake.nix) | Inputs (nixpkgs-unstable, nix-darwin, home-manager, nix-homebrew; agent plugins superpowers, ponytail, caveman), user, one configuration per Mac |
 | [`darwin/configuration.nix`](darwin/configuration.nix) | System settings: user, shells, firewall, automatic macOS updates |
 | [`darwin/homebrew.nix`](darwin/homebrew.nix) | Homebrew itself, formulae, casks and App Store apps |
 | [`hosts/atlas.nix`](hosts/atlas.nix) | M4 Max: host name, CleanMyMac with license (cask), GPU memory limit of 40 GiB (launchd daemon) |
@@ -24,7 +24,8 @@ Nix configures, Homebrew delivers the programs, both declared here.
 | [`home/editors.nix`](home/editors.nix) | neovim (config in [`home/nvim/`](home/nvim/), plugins from nixpkgs), VSCodium with godot-tools |
 | [`home/keyboard.nix`](home/keyboard.nix) | macOS system hotkeys (window switching), spelling |
 | [`home/macos.nix`](home/macos.nix) | macOS settings: appearance, windows, menu bar clock, trackpad, battery percentage |
-| [`home/opencode.nix`](home/opencode.nix) | opencode limited to LM Studio, with a model on atlas (Qwen4 UD-Q4_K_M from Unsloth; its context length, parallel sessions, DFlash2 draft and Qwen's sampling in LM Studio), plugins ponytail, superpowers, sharing off, ask before git commit/push, no sudo, no Claude Code skills, MCP servers (see [MCP servers](#mcp-servers)), global agent rules in [`home/agent-rules.md`](home/agent-rules.md) |
+| [`home/opencode.nix`](home/opencode.nix) | opencode limited to LM Studio, with a model on atlas (Qwen4 UD-Q4_K_M from Unsloth; its context length, parallel sessions, DFlash2 draft and Qwen's sampling in LM Studio), pinned plugins ponytail, superpowers, sharing off, ask before git commit/push, no sudo, no Claude Code skills, MCP servers (see [MCP servers](#mcp-servers)), global agent rules in [`home/agent-rules.md`](home/agent-rules.md) |
+| [`home/claude-code.nix`](home/claude-code.nix) | Claude Code plugins caveman, ponytail, superpowers, pinned like opencode's |
 | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Hooks: whitespace, YAML, gitleaks, actionlint, nixfmt, statix, deadnix |
 | [`statix.toml`](statix.toml) | statix lints that do not fit the repo style |
 | [`.github/`](.github/) | CI, weekly update PRs, Dependabot |
