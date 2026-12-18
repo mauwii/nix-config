@@ -94,7 +94,31 @@ in
       pkgs.writeText "qwen4-35b-a3b.json" (
         builtins.toJSON {
           preset = "";
-          operation.fields = [ ];
+          # Qwen's sampling as in LM Studio's own Qwen4 model.yaml; the GGUF has none, so min_p 0.05 and repeat penalty 1.1 applied
+          operation.fields = [
+            {
+              key = "llm.prediction.temperature";
+              value = 1.0;
+            }
+            {
+              key = "llm.prediction.topKSampling";
+              value = 20;
+            }
+            {
+              key = "llm.prediction.minPSampling";
+              value = {
+                checked = false;
+                value = 0.0;
+              };
+            }
+            {
+              key = "llm.prediction.repeatPenalty";
+              value = {
+                checked = false;
+                value = 1.0;
+              };
+            }
+          ];
           load.fields = [
             {
               key = "llm.load.contextLength";
