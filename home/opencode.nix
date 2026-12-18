@@ -29,6 +29,9 @@ let
   };
 in
 {
+  # opencode also reads ~/.claude/skills, where claude.ai syncs skills for tools opencode does not have
+  home.sessionVariables.OPENCODE_DISABLE_CLAUDE_CODE_SKILLS = "1";
+
   programs.opencode = {
     enable = true;
     package = null; # Homebrew delivers it
@@ -49,6 +52,39 @@ in
         "@dietrichgebert/ponytail@latest"
         # a branch, so OpenCode picks up new commits on startup and every 24 hours
         "github:obra/superpowers#main"
+      ];
+      # sessions never go to opencode.ai
+      share = "disabled";
+      # local models only, so no prompt reaches a cloud provider
+      policies = [
+        {
+          action = "provider.use";
+          resource = "*";
+          effect = "deny";
+        }
+        {
+          action = "provider.use";
+          resource = "lmstudio";
+          effect = "allow";
+        }
+      ];
+      # agent-rules.md as hard rules, a local model does not always follow them; opencode run --auto approves "ask"
+      permissions = [
+        {
+          action = "shell";
+          resource = "git commit *";
+          effect = "ask";
+        }
+        {
+          action = "shell";
+          resource = "git push *";
+          effect = "ask";
+        }
+        {
+          action = "shell";
+          resource = "sudo *";
+          effect = "deny";
+        }
       ];
       # from nixpkgs: it bundles Chromium, the Homebrew formula has no browser
       mcp.servers.playwright = {
