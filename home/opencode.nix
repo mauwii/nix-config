@@ -1,5 +1,12 @@
-{ lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  osConfig,
+  ...
+}:
 let
+  # only atlas has the RAM for this model (33 GB); kronos (32 GB) needs its own benchmark first
+  localModel = osConfig.networking.hostName == "atlas";
   # LM Studio loads the model with this context, opencode compacts below it; 3 agents of this size ran on UD-Q4_K_M without swap
   contextLength = 262144;
   # the vendor's Homebrew tap fails Homebrew 6 tap trust in the sudo activation; both Macs are aarch64
@@ -28,9 +35,9 @@ in
 
     settings = {
       # Unsloth's calibrated build: closer to BF16 than LM Studio's static Q4_K_M, and needed fewer tokens
-      model = "lmstudio/unsloth/qwen4-35b-a3b";
+      model = lib.mkIf localModel "lmstudio/unsloth/qwen4-35b-a3b";
       # OpenCode discovers LM Studio models on its own; only the overrides discovery cannot provide
-      providers.lmstudio.models."unsloth/qwen4-35b-a3b" = {
+      providers.lmstudio.models."unsloth/qwen4-35b-a3b" = lib.mkIf localModel {
         limit = {
           context = contextLength;
           # Qwen's recommended answer length: its thinking outgrows the default 32000; opencode clamps it to the free context
@@ -89,58 +96,64 @@ in
   };
 
   # LM Studio's API has no field for these load settings and its UI rewrites the file, so a copy instead of a read-only link
-  home.activation.lmstudioQwen = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run install -D -m 644 ${
-      pkgs.writeText "qwen4-35b-a3b.json" (
-        builtins.toJSON {
-          preset = "";
-          # Qwen's sampling as in LM Studio's own Qwen4 model.yaml; the GGUF has none, so min_p 0.05 and repeat penalty 1.1 applied
-          operation.fields = [
-            {
-              key = "llm.prediction.temperature";
-              value = 1.0;
-            }
-            {
-              key = "llm.prediction.topKSampling";
-              value = 20;
-            }
-            {
-              key = "llm.prediction.minPSampling";
-              value = {
-                checked = false;
-                value = 0.0;
-              };
-            }
-            {
-              key = "llm.prediction.repeatPenalty";
-              value = {
-                checked = false;
+  home.activation.lmstudioQwen = lib.mkIf localModel (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      # LM Studio downloads the model files, not Nix; say which are missing before opencode fails without a model
+      for f in models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf models/incoai/Qwen4-35B-A3B-DFlash2; do
+        [[ -e "$HOME/.lmstudio/$f" ]] || warnEcho "LM Studio lacks ~/.lmstudio/$f: download it in LM Studio"
+      done
+      run install -D -m 644 ${
+        pkgs.writeText "qwen4-35b-a3b.json" (
+          builtins.toJSON {
+            preset = "";
+            # Qwen's sampling as in LM Studio's own Qwen4 model.yaml; the GGUF has none, so min_p 0.05 and repeat penalty 1.1 applied
+            operation.fields = [
+              {
+                key = "llm.prediction.temperature";
                 value = 1.0;
-              };
-            }
-          ];
-          load.fields = [
-            {
-              key = "llm.load.contextLength";
-              value = contextLength;
-            }
-            # main session plus two subagents, so all contexts stay in RAM; a fourth request waits
-            {
-              key = "llm.load.numParallelSessions";
-              value = 3;
-            }
-            # Splash refuses to load without a DFlash2 draft; this one is Splash's own and faster on long context than RadixArk's
-            {
-              key = "llm.load.llama.speculativeDecoding.draftDflashSidecar";
-              value = true;
-            }
-            {
-              key = "llm.load.llama.speculativeDecoding.draftModel";
-              value = "incoai/Qwen4-35B-A3B-DFlash2";
-            }
-          ];
-        }
-      )
-    } "$HOME/.lmstudio/.internal/user-concrete-model-default-config/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf.json"
-  '';
+              }
+              {
+                key = "llm.prediction.topKSampling";
+                value = 20;
+              }
+              {
+                key = "llm.prediction.minPSampling";
+                value = {
+                  checked = false;
+                  value = 0.0;
+                };
+              }
+              {
+                key = "llm.prediction.repeatPenalty";
+                value = {
+                  checked = false;
+                  value = 1.0;
+                };
+              }
+            ];
+            load.fields = [
+              {
+                key = "llm.load.contextLength";
+                value = contextLength;
+              }
+              # main session plus two subagents, so all contexts stay in RAM; a fourth request waits
+              {
+                key = "llm.load.numParallelSessions";
+                value = 3;
+              }
+              # Splash refuses to load without a DFlash2 draft; this one is Splash's own and faster on long context than RadixArk's
+              {
+                key = "llm.load.llama.speculativeDecoding.draftDflashSidecar";
+                value = true;
+              }
+              {
+                key = "llm.load.llama.speculativeDecoding.draftModel";
+                value = "incoai/Qwen4-35B-A3B-DFlash2";
+              }
+            ];
+          }
+        )
+      } "$HOME/.lmstudio/.internal/user-concrete-model-default-config/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf.json"
+    ''
+  );
 }
