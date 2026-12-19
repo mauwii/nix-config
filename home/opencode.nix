@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   self,
@@ -60,9 +61,13 @@ in
   # opencode also reads ~/.claude/skills, where claude.ai syncs skills for tools opencode does not have
   home.sessionVariables.OPENCODE_DISABLE_CLAUDE_CODE_SKILLS = "1";
 
+  # the app runs its service on this CLI version, so terminal and app never differ
+  home.file.".local/bin/opencode".source =
+    config.lib.file.mkOutOfStoreSymlink "/Applications/OpenCode.app/Contents/Resources/opencode-cli";
+
   programs.opencode = {
     enable = true;
-    package = null; # Homebrew delivers it
+    package = null; # the Homebrew cask opencode-desktop delivers it
 
     settings = {
       # Unsloth's calibrated build: closer to BF16 than LM Studio's static Q4_K_M, and needed fewer tokens
