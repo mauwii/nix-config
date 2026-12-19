@@ -18,6 +18,8 @@ in
       git_protocol = "https";
       clipboard = "enabled";
       aliases.co = "pr checkout";
+      # gh reports usage to GitHub by default
+      telemetry = "disabled";
     };
   };
 }

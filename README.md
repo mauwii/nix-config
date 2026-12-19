@@ -19,7 +19,7 @@ Nix configures, Homebrew delivers the programs, both declared here.
 | [`home/starship.nix`](home/starship.nix) | Starship prompt, settings in [`home/starship.toml`](home/starship.toml) |
 | [`home/git.nix`](home/git.nix) | git settings, identity, SSH commit signing, global ignores |
 | [`home/cli.nix`](home/cli.nix) | bat (also as man pager), direnv (with nix-direnv), eza, topgrade |
-| [`home/dev.nix`](home/dev.nix) | gh, npm prefix, tenv |
+| [`home/dev.nix`](home/dev.nix) | gh (no telemetry), npm prefix, tenv |
 | [`home/docker.nix`](home/docker.nix) | Docker CLI with colima as runtime (launchd agent) |
 | [`home/editors.nix`](home/editors.nix) | neovim (config in [`home/nvim/`](home/nvim/), plugins from nixpkgs), VSCodium with godot-tools |
 | [`home/keyboard.nix`](home/keyboard.nix) | macOS system hotkeys (window switching), spelling |
