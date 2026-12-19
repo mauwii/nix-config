@@ -12,11 +12,7 @@ in
 
   programs.gh = {
     enable = true;
-    # also sets gh as git credential helper for github.com
-    gitCredentialHelper.enable = true;
     settings = {
-      git_protocol = "https";
-      clipboard = "enabled";
       aliases.co = "pr checkout";
       # gh reports usage to GitHub by default
       telemetry = "disabled";
