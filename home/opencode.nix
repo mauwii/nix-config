@@ -32,6 +32,29 @@ let
       runHook postInstall
     '';
   };
+  # LM Studio's API has no field for these load settings and its UI rewrites the file, so a copy instead of a read-only link
+  lmstudioDefaults =
+    {
+      model,
+      required ? [ ],
+      operation,
+      load,
+    }:
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      # LM Studio downloads the model files, not Nix; say which are missing before opencode fails without a model
+      for f in ${toString ([ model ] ++ required)}; do
+        [[ -e "$HOME/.lmstudio/models/$f" ]] || warnEcho "LM Studio lacks ~/.lmstudio/models/$f: download it in LM Studio"
+      done
+      run install -D -m 644 ${
+        pkgs.writeText "${baseNameOf model}.json" (
+          builtins.toJSON {
+            preset = "";
+            operation.fields = operation;
+            load.fields = load;
+          }
+        )
+      } "$HOME/.lmstudio/.internal/user-concrete-model-default-config/${model}.json"
+    '';
 in
 {
   # opencode also reads ~/.claude/skills, where claude.ai syncs skills for tools opencode does not have
@@ -145,121 +168,98 @@ in
     context = ./agent-rules.md;
   };
 
-  # LM Studio's API has no field for these load settings and its UI rewrites the file, so a copy instead of a read-only link
-  home.activation.lmstudioQwen = lib.mkIf qwen (
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      # LM Studio downloads the model files, not Nix; say which are missing before opencode fails without a model
-      for f in models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf models/incoai/Qwen4-35B-A3B-DFlash2; do
-        [[ -e "$HOME/.lmstudio/$f" ]] || warnEcho "LM Studio lacks ~/.lmstudio/$f: download it in LM Studio"
-      done
-      run install -D -m 644 ${
-        pkgs.writeText "qwen4-35b-a3b.json" (
-          builtins.toJSON {
-            preset = "";
-            # Qwen's sampling as in LM Studio's own Qwen4 model.yaml; the GGUF has none, so min_p 0.05 and repeat penalty 1.1 applied
-            operation.fields = [
-              {
-                key = "llm.prediction.temperature";
-                value = 1.0;
-              }
-              {
-                key = "llm.prediction.topKSampling";
-                value = 20;
-              }
-              # checked, unlike the model.yaml: an unchecked min_p is not sent and the engine may fall back to 0.05
-              {
-                key = "llm.prediction.minPSampling";
-                value = {
-                  checked = true;
-                  value = 0.0;
-                };
-              }
-              {
-                key = "llm.prediction.repeatPenalty";
-                value = {
-                  checked = false;
-                  value = 1.0;
-                };
-              }
-            ];
-            load.fields = [
-              {
-                key = "llm.load.contextLength";
-                value = contextLength;
-              }
-              # main session plus two subagents, so all contexts stay in RAM; a fourth request waits
-              {
-                key = "llm.load.numParallelSessions";
-                value = 3;
-              }
-              # Splash refuses to load without a DFlash2 draft; this one is Splash's own and faster on long context than RadixArk's
-              {
-                key = "llm.load.llama.speculativeDecoding.draftDflashSidecar";
-                value = true;
-              }
-              {
-                key = "llm.load.llama.speculativeDecoding.draftModel";
-                value = "incoai/Qwen4-35B-A3B-DFlash2";
-              }
-            ];
-          }
-        )
-      } "$HOME/.lmstudio/.internal/user-concrete-model-default-config/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf.json"
-    ''
-  );
+  home.activation.lmstudioQwen = lib.mkIf qwen (lmstudioDefaults {
+    model = "unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf";
+    required = [ "incoai/Qwen4-35B-A3B-DFlash2" ];
+    # Qwen's sampling as in LM Studio's own Qwen4 model.yaml; the GGUF has none, so min_p 0.05 and repeat penalty 1.1 applied
+    operation = [
+      {
+        key = "llm.prediction.temperature";
+        value = 1.0;
+      }
+      {
+        key = "llm.prediction.topKSampling";
+        value = 20;
+      }
+      # checked, unlike the model.yaml: an unchecked min_p is not sent and the engine may fall back to 0.05
+      {
+        key = "llm.prediction.minPSampling";
+        value = {
+          checked = true;
+          value = 0.0;
+        };
+      }
+      {
+        key = "llm.prediction.repeatPenalty";
+        value = {
+          checked = false;
+          value = 1.0;
+        };
+      }
+    ];
+    load = [
+      {
+        key = "llm.load.contextLength";
+        value = contextLength;
+      }
+      # main session plus two subagents, so all contexts stay in RAM; a fourth request waits
+      {
+        key = "llm.load.numParallelSessions";
+        value = 3;
+      }
+      # Splash refuses to load without a DFlash2 draft; this one is Splash's own and faster on long context than RadixArk's
+      {
+        key = "llm.load.llama.speculativeDecoding.draftDflashSidecar";
+        value = true;
+      }
+      {
+        key = "llm.load.llama.speculativeDecoding.draftModel";
+        value = "incoai/Qwen4-35B-A3B-DFlash2";
+      }
+    ];
+  });
 
-  # same as for Qwen: a copy, since LM Studio's UI rewrites the file
-  home.activation.lmstudioSmolSwarm = lib.mkIf smolSwarm (
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      [[ -e "$HOME/.lmstudio/models/HuggingFaceSwarms/SmolSwarm-9B-GGUF/SmolSwarm-9B-Q8_0.gguf" ]] \
-        || warnEcho "LM Studio lacks SmolSwarm-9B-Q8_0.gguf: lms get https://huggingface.co/HuggingFaceSwarms/SmolSwarm-9B-GGUF/blob/main/SmolSwarm-9B-Q8_0.gguf"
-      run install -D -m 644 ${
-        pkgs.writeText "smolswarm-9b.json" (
-          builtins.toJSON {
-            preset = "";
-            operation.fields = [
-              # trained and evaluated without thinking, but the template thinks unless told otherwise; opencode sends no reasoning_effort
-              {
-                key = "llm.prediction.reasoning.enableThinking";
-                value = false;
-              }
-              # the model's generation_config.json (temperature 1.0, top_p 1.0, top_k 40 as in LM Studio); LM Studio ignores the GGUF's copy
-              {
-                key = "llm.prediction.temperature";
-                value = 1.0;
-              }
-              {
-                key = "llm.prediction.topPSampling";
-                value = {
-                  checked = false;
-                  value = 1.0;
-                };
-              }
-              # unchecked, LM Studio sends no min_p and llama-server falls back to 0.05
-              {
-                key = "llm.prediction.minPSampling";
-                value = {
-                  checked = true;
-                  value = 0.0;
-                };
-              }
-              {
-                key = "llm.prediction.repeatPenalty";
-                value = {
-                  checked = false;
-                  value = 1.0;
-                };
-              }
-            ];
-            load.fields = [
-              {
-                key = "llm.load.contextLength";
-                value = smolSwarmContext;
-              }
-            ];
-          }
-        )
-      } "$HOME/.lmstudio/.internal/user-concrete-model-default-config/HuggingFaceSwarms/SmolSwarm-9B-GGUF/SmolSwarm-9B-Q8_0.gguf.json"
-    ''
-  );
+  home.activation.lmstudioSmolSwarm = lib.mkIf smolSwarm (lmstudioDefaults {
+    model = "HuggingFaceSwarms/SmolSwarm-9B-GGUF/SmolSwarm-9B-Q8_0.gguf";
+    operation = [
+      # trained and evaluated without thinking, but the template thinks unless told otherwise; opencode sends no reasoning_effort
+      {
+        key = "llm.prediction.reasoning.enableThinking";
+        value = false;
+      }
+      # the model's generation_config.json (temperature 1.0, top_p 1.0, top_k 40 as in LM Studio); LM Studio ignores the GGUF's copy
+      {
+        key = "llm.prediction.temperature";
+        value = 1.0;
+      }
+      {
+        key = "llm.prediction.topPSampling";
+        value = {
+          checked = false;
+          value = 1.0;
+        };
+      }
+      # unchecked, LM Studio sends no min_p and llama-server falls back to 0.05
+      {
+        key = "llm.prediction.minPSampling";
+        value = {
+          checked = true;
+          value = 0.0;
+        };
+      }
+      {
+        key = "llm.prediction.repeatPenalty";
+        value = {
+          checked = false;
+          value = 1.0;
+        };
+      }
+    ];
+    load = [
+      {
+        key = "llm.load.contextLength";
+        value = smolSwarmContext;
+      }
+    ];
+  });
 }
