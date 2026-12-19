@@ -166,10 +166,11 @@ in
                 key = "llm.prediction.topKSampling";
                 value = 20;
               }
+              # checked, unlike the model.yaml: an unchecked min_p is not sent and the engine may fall back to 0.05
               {
                 key = "llm.prediction.minPSampling";
                 value = {
-                  checked = false;
+                  checked = true;
                   value = 0.0;
                 };
               }
