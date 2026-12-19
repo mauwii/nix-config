@@ -17,7 +17,7 @@ jobs:
       - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
       # skip releases younger than a week, in case one gets pulled or compromised
       - run: nix run --inputs-from . nixpkgs#prek -- update --cooldown-days 7
-      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           # PRs opened with GITHUB_TOKEN do not trigger CI; UPDATE_TOKEN (a PAT) does
           token: ${{ secrets.UPDATE_TOKEN || github.token }}
