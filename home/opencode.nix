@@ -83,14 +83,15 @@ in
       ];
       # agent-rules.md as hard rules, a local model does not always follow them; opencode run --auto approves "ask"
       permissions = [
+        # the resource is the whole command, so wildcards around git catch `GIT_X=1 git`, `git -C <dir>`; extra matches only prompt
         {
           action = "shell";
-          resource = "git commit *";
+          resource = "*git *commit*";
           effect = "ask";
         }
         {
           action = "shell";
-          resource = "git push *";
+          resource = "*git *push*";
           effect = "ask";
         }
         {
