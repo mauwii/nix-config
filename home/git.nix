@@ -17,11 +17,7 @@ _: {
     };
 
     settings = {
-      user = {
-        name = "Matthias Wild";
-        # no guessed email: without a matching include below git refuses to commit
-        useConfigOnly = true;
-      };
+      user.name = "Matthias Wild";
       init.defaultBranch = "main";
       commit.verbose = true;
       branch.sort = "-committerdate";
