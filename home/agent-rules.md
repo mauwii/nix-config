@@ -9,3 +9,10 @@
 - Never put personal or company data into web searches or into the project.
 - Commit only when the user asks: Conventional Commits with a scope; the body
   says why.
+- Install project-local packages as the project does (venv, `node_modules`,
+  devShell). Never install global tools or runtimes (`brew install`, `npm -g`,
+  `pip install --user`, `pipx install`, `cargo install`, `tfenv`, ...): they
+  are declared in ~/git/mauwii/nix-config, and an undeclared Homebrew package
+  aborts the next switch. Use what is installed (`prek`, not `pre-commit`;
+  `tenv` for Terraform/OpenTofu) or `nix run`/`nix shell`, or ask for the
+  tool to be declared.
