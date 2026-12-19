@@ -73,10 +73,10 @@
       "calibre"
       "claude"
       "claude-code@latest"
-      # used by iTerm2, VSCodium and the starship symbols
+      # used by Ghostty, VSCodium and the starship symbols
       "font-fira-code-nerd-font"
+      "ghostty"
       "godot"
-      "iterm2"
       "keka"
       "lm-studio"
       # coding agent app; brings the CLI that home/opencode.nix links as `opencode`

@@ -7,6 +7,7 @@
     ./dev.nix
     ./docker.nix
     ./editors.nix
+    ./ghostty.nix
     ./git.nix
     ./keyboard.nix
     ./macos.nix
@@ -22,7 +23,7 @@
 
   home.sessionPath = [ "$HOME/.local/bin" ];
 
-  # iTerm2 sets no LANG, and without UTF-8 zsh counts the prompt glyphs in bytes and misdraws the line
+  # a terminal may set no LANG, and without UTF-8 zsh counts the prompt glyphs in bytes and misdraws the line
   home.language.base = "en_US.UTF-8";
 
   home.sessionVariables = {
