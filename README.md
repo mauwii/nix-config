@@ -4,6 +4,11 @@ macOS configuration with [nix-darwin](https://github.com/nix-darwin/nix-darwin)
 and [home-manager](https://github.com/nix-community/home-manager), as a flake.
 Nix configures, Homebrew delivers the programs, both declared here.
 
+> [!WARNING]
+> This is my personal configuration, tailored to my Macs and accounts. Read it
+> and borrow ideas, but do not apply it as is: it sets my user, host names and
+> App Store apps, and changes system settings.
+
 ## Layout
 
 | Path | Purpose |
