@@ -69,6 +69,8 @@
     ];
 
     casks = [
+      # Godot imports .blend files through it and finds it in /Applications
+      "blender"
       "brave-browser"
       "calibre"
       "claude"
