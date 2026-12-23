@@ -30,8 +30,9 @@ Nix configures, Homebrew delivers the programs, both declared here.
 | [`home/editors.nix`](home/editors.nix) | neovim (config in [`home/nvim/`](home/nvim/), plugins from nixpkgs), VSCodium with godot-tools |
 | [`home/keyboard.nix`](home/keyboard.nix) | macOS system hotkeys (window switching), spelling |
 | [`home/macos.nix`](home/macos.nix) | macOS settings: appearance, windows, menu bar clock, trackpad, battery percentage |
-| [`home/opencode.nix`](home/opencode.nix) | OpenCode desktop app with its CLI linked as `opencode`, limited to LM Studio, with a model on atlas (Qwen4 UD-Q4_K_M from Unsloth; its context length, parallel sessions, DFlash2 draft and Qwen's sampling in LM Studio) and on kronos (SmolSwarm-9B Q8_0; its context length, thinking off and sampling in LM Studio), pinned plugins ponytail, superpowers, sharing off, ask before git commit/push, no sudo, no Claude Code skills, MCP servers (see [MCP servers](#mcp-servers)), global agent rules in [`home/agent-rules.md`](home/agent-rules.md) |
-| [`home/claude-code.nix`](home/claude-code.nix) | Claude Code plugins caveman, ponytail, superpowers, pinned like opencode's |
+| [`home/opencode.nix`](home/opencode.nix) | OpenCode desktop app with its CLI linked as `opencode`, limited to LM Studio, with a model on atlas (Qwen4 UD-Q4_K_M from Unsloth; its context length, parallel sessions, DFlash2 draft and Qwen's sampling in LM Studio) and on kronos (SmolSwarm-9B Q8_0; its context length, thinking off and sampling in LM Studio), pinned plugins ponytail, superpowers, sharing off, ask before git commit/push, no sudo, no Claude Code skills, global agent rules in [`home/agent-rules.md`](home/agent-rules.md) |
+| [`home/claude-code.nix`](home/claude-code.nix) | Claude Code plugins caveman, ponytail, superpowers, pinned like opencode's; no reading of the GitHub token file |
+| [`home/mcp.nix`](home/mcp.nix) | MCP servers of OpenCode and Claude Code (see [MCP servers](#mcp-servers)) |
 | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Hooks: whitespace, YAML, gitleaks, actionlint, nixfmt, statix, deadnix |
 | [`statix.toml`](statix.toml) | statix lints that do not fit the repo style |
 | [`.github/`](.github/) | CI, weekly update PRs, Dependabot |
@@ -110,18 +111,19 @@ formula at once.
 
 ## MCP servers
 
-[`home/opencode.nix`](home/opencode.nix) configures these for OpenCode:
+[`home/mcp.nix`](home/mcp.nix) configures these. Claude Code gets only the
+servers that need no account:
 
-| Server | What it does | Sign-in |
-| --- | --- | --- |
-| Playwright | Browses the web for the agent, Chromium from nixpkgs | none |
-| GitHub | Repos, pull requests, issues, Actions runs | PAT, see below |
-| SonarQube | Quality gates and issues of SonarCloud | OAuth sign-in |
-| MobileBuildMCP | Xcode builds, simulators and UI tests | none |
+| Server | What it does | Claude Code | Sign-in |
+| --- | --- | --- | --- |
+| Playwright | Browses the web for the agent, Chromium from nixpkgs, a fresh profile per session | yes | none |
+| MobileBuildMCP | Xcode builds, simulators and UI tests | yes | none |
+| GitHub | Repos, pull requests, issues, Actions runs | no | PAT, see below |
+| SonarQube | Quality gates and issues of SonarCloud | no | OAuth sign-in |
 
-GitHub and SonarQube run on their vendor's servers. Playwright and
-MobileBuildMCP run locally; MobileBuildMCP ships as the pinned release
-binary in [`home/opencode.nix`](home/opencode.nix).
+GitHub and SonarQube run on their vendor's servers, the others locally.
+MobileBuildMCP ships as the pinned release binary in
+[`home/mcp.nix`](home/mcp.nix).
 
 - **GitHub**: create a [fine-grained token](https://github.com/settings/personal-access-tokens)
   for the repositories the agent should reach and copy it. Then store it in

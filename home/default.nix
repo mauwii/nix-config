@@ -11,6 +11,7 @@
     ./git.nix
     ./keyboard.nix
     ./macos.nix
+    ./mcp.nix
     ./opencode.nix
     ./starship.nix
     ./zsh.nix

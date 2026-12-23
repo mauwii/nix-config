@@ -15,24 +15,6 @@ let
   contextLength = 262144;
   # SmolSwarm's training runs went up to this length; LM Studio shares it between its 4 parallel sessions
   smolSwarmContext = 131072;
-  # the vendor's Homebrew tap fails Homebrew 6 tap trust in the sudo activation; both Macs are aarch64
-  mobilebuildmcp = pkgs.stdenvNoCC.mkDerivation {
-    pname = "mobilebuildmcp";
-    version = "2.7.1";
-    src = pkgs.fetchurl {
-      url = "https://github.com/getsentry/MobileBuildMCP/releases/download/v2.7.1/mobilebuildmcp-2.7.1-darwin-arm64.tar.gz";
-      # the digest GitHub lists for the release asset
-      hash = "sha256-dbsI+7JzBsyrbFK0NdFqOf7wGSG0nQIRQqS9qpPb6Cs=";
-    };
-    dontBuild = true;
-    # the bin wrapper finds libexec next to it, so keep the release layout
-    installPhase = ''
-      runHook preInstall
-      mkdir -p $out
-      cp -R bin libexec $out/
-      runHook postInstall
-    '';
-  };
   # LM Studio's API has no field for these load settings and its UI rewrites the file, so a copy instead of a read-only link
   lmstudioDefaults =
     {
@@ -128,46 +110,6 @@ in
           effect = "deny";
         }
       ];
-      # from nixpkgs: it bundles Chromium, the Homebrew formula has no browser
-      mcp.servers.playwright = {
-        type = "local";
-        # vision adds clicks by coordinates, needed for WebGL canvases
-        command = [
-          "${pkgs.playwright-mcp}/bin/playwright-mcp"
-          "--caps"
-          "vision"
-          "--headless"
-        ];
-      };
-      # SonarQube Cloud; no token, sign in with /mcps, see README
-      mcp.servers.sonarqube = {
-        type = "remote";
-        url = "https://api.sonarcloud.io/mcp";
-      };
-      # OpenCode has no GitHub App for OAuth, so the hosted server takes a PAT, see README
-      mcp.servers.github = {
-        type = "remote";
-        url = "https://api.githubcopilot.com/mcp/";
-        oauth = false;
-        headers = {
-          # the default toolsets plus actions, for debugging CI failures
-          "X-MCP-Toolsets" = "default,actions";
-          # a file instead of an environment variable, so no shell exports the token
-          Authorization = "Bearer {file:~/.local/github-mcp-token}";
-        };
-      };
-      # iOS builds, simulators and UI tests; binary pinned above
-      mcp.servers.mobilebuildmcp = {
-        type = "local";
-        command = [
-          "${mobilebuildmcp}/bin/mobilebuildmcp"
-          "mcp"
-        ];
-        environment = {
-          # the server reports usage to Sentry otherwise
-          MOBILEBUILDMCP_SENTRY_DISABLED = "true";
-        };
-      };
     };
 
     context = ./agent-rules.md;
