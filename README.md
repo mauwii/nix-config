@@ -32,6 +32,7 @@ Nix configures, Homebrew delivers the programs, both declared here.
 | [`home/macos.nix`](home/macos.nix) | macOS settings: appearance, windows, menu bar clock, trackpad, battery percentage |
 | [`home/opencode.nix`](home/opencode.nix) | OpenCode desktop app with its CLI linked as `opencode`, limited to LM Studio and, on atlas, Splash, with a model on atlas (Meta's Muse Glimmer 1.5 INT4, served by Splash 1.9 from the launchd agent `splash-glimmer` on port 8000, which frees its memory after 10 idle minutes, log in `~/Library/Logs/splash-glimmer.log`; Qwen4 UD-Q4_K_M from Unsloth stays available through LM Studio, which keeps its context length, parallel sessions, DFlash2 draft and Qwen's sampling, and through `splash-qwen` started by hand) and on kronos (SmolSwarm-9B Q8_0; its context length, thinking off and sampling in LM Studio), pinned plugins ponytail, superpowers, sharing off, ask before git commit/push, no sudo, no Claude Code skills, global agent rules in [`home/agent-rules.md`](home/agent-rules.md) |
 | [`home/claude-code.nix`](home/claude-code.nix) | Claude Code plugins caveman, ponytail, superpowers, pinned like opencode's; no reading of the GitHub token file |
+| [`home/invokeai.nix`](home/invokeai.nix) | InvokeAI on atlas: the command `invokeai`, pinned release in an environment built by uv (see [InvokeAI](#invokeai)) |
 | [`home/mcp.nix`](home/mcp.nix) | MCP servers of OpenCode and Claude Code (see [MCP servers](#mcp-servers)) |
 | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Hooks: whitespace, YAML, gitleaks, actionlint, nixfmt, statix, deadnix |
 | [`statix.toml`](statix.toml) | statix lints that do not fit the repo style |
@@ -98,6 +99,7 @@ rebuilding.
 | Formulae, casks, fonts | `topgrade`; apps with an updater also update themselves |
 | Docker engine in colima, uv tools, global npm packages | `topgrade` (colima must be running) |
 | Configuration and the few programs from Nix | `flake.lock`, then a switch |
+| InvokeAI | version and hashes in `home/invokeai.nix`, then a switch |
 
 If `brew bundle` fails during a switch, programs that moved from Nix to
 Homebrew are missing until a switch succeeds or you roll back.
@@ -143,6 +145,32 @@ pinned in [`home/mcp.nix`](home/mcp.nix).
 - **SonarQube**: no token to store. Run `/mcps` in OpenCode once and sign in
   with your SonarCloud account; Sonar approves OpenCode as an OAuth client.
 - `opencode mcp list` shows the state of every server.
+
+## InvokeAI
+
+[`home/invokeai.nix`](home/invokeai.nix) adds the command `invokeai` on atlas.
+Nothing starts at login. The first start downloads the Python packages.
+
+```sh
+curl -X POST http://127.0.0.1:8000/v1/memory/release   # Splash frees its model, if no request is running
+lms ps                                                 # LM Studio must hold no model either
+invokeai                                               # then open http://127.0.0.1:9090, Ctrl+C stops it
+```
+
+- **Memory**: 48 GB do not fit InvokeAI's models next to Splash's. Every
+  OpenCode request loads the Splash model again, so do not use both at once.
+- **Models**: download them in the UI, and only `.safetensors` files.
+  InvokeAI holds torch below 2.8 on macOS, where a manipulated `.pth` or
+  `.ckpt` file can run code
+  ([CVE-2026-24747](https://osv.dev/vulnerability/GHSA-63cw-57p8-fm3p)).
+- **Data**: models, images (`outputs/`), the database and `invokeai.yaml` are
+  in `~/.local/share/invokeai`; a switch or rollback does not touch them.
+  `~/.cache/invokeai` holds only the Python environment and can be deleted.
+- **Update**: set the new `version` in the module and replace the three hashes
+  (`nix store prefetch-file <url>`), build, switch, start `invokeai`.
+- **Older version**: a newer version changes the database. Before going back,
+  [restore the backup](https://invoke.ai/start-here/upgrading/) that InvokeAI
+  wrote to `databases/`.
 
 ## Adding software
 

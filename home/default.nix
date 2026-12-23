@@ -9,6 +9,7 @@
     ./editors.nix
     ./ghostty.nix
     ./git.nix
+    ./invokeai.nix
     ./keyboard.nix
     ./macos.nix
     ./mcp.nix
