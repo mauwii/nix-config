@@ -32,6 +32,8 @@ _: {
         autosquash = true;
       };
       rerere.enabled = true;
+      # without :(optional) blame fails in every repo that lacks the file
+      blame.ignoreRevsFile = ":(optional).git-blame-ignore-revs";
 
       merge = {
         tool = "vscodium";
