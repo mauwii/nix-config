@@ -18,6 +18,18 @@ let
       runHook postInstall
     '';
   };
+  # neither in nixpkgs nor in Homebrew; npx would run whatever version npm serves that day
+  godotMcpRuntime = pkgs.buildNpmPackage {
+    pname = "godot-mcp-runtime";
+    version = "4.0.1";
+    src = pkgs.fetchFromGitHub {
+      owner = "Erodenn";
+      repo = "godot-mcp-runtime";
+      rev = "v4.0.1";
+      hash = "sha256-KmvdLMbeMquLlXOOZWbghUi0BmBfeJxXPrxCkmrSw20=";
+    };
+    npmDepsHash = "sha256-qInvRWl/bpmH0FHH2DhQBM6fbloIv6OKG3RMcVnfeN4=";
+  };
 
   # no server here needs an account, so Claude Code may have them too
   shared = {
@@ -37,6 +49,13 @@ let
       args = [ "mcp" ];
       # the server reports usage to Sentry otherwise
       env.MOBILEBUILDMCP_SENTRY_DISABLED = "true";
+    };
+    # runs a Godot game, sees and operates it; needs no addon in the project
+    godot = {
+      command = "${godotMcpRuntime}/bin/godot-mcp-runtime";
+      args = [ ];
+      # apps started from the Dock have no Homebrew in their PATH
+      env.GODOT_PATH = "/opt/homebrew/bin/godot";
     };
   };
 in

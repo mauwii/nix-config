@@ -118,13 +118,17 @@ servers that need no account:
 | --- | --- | --- | --- |
 | Playwright | Browses the web for the agent, Chromium from nixpkgs, a fresh profile per session | yes | none |
 | MobileBuildMCP | Xcode builds, simulators and UI tests | yes | none |
+| Godot | Runs a Godot game, takes screenshots, sends input, reads the UI | yes | none |
 | GitHub | Repos, pull requests, issues, Actions runs | no | PAT, see below |
 | SonarQube | Quality gates and issues of SonarCloud | no | OAuth sign-in |
 
 GitHub and SonarQube run on their vendor's servers, the others locally.
-MobileBuildMCP ships as the pinned release binary in
-[`home/mcp.nix`](home/mcp.nix).
+MobileBuildMCP (release binary) and the Godot server (built from source) are
+pinned in [`home/mcp.nix`](home/mcp.nix).
 
+- **Godot**: [godot-mcp-runtime](https://github.com/Erodenn/godot-mcp-runtime)
+  needs no addon. It adds `.mcp/` to the project's `.gitignore` and, while the
+  game runs, an autoload to `project.godot`.
 - **GitHub**: create a [fine-grained token](https://github.com/settings/personal-access-tokens)
   for the repositories the agent should reach and copy it. Then store it in
   the untracked `~/.local/github-mcp-token`, readable only by you, and
