@@ -15,6 +15,47 @@ let
   contextLength = 262144;
   # SmolSwarm's training runs went up to this length; LM Studio shares it between its 4 parallel sessions
   smolSwarmContext = 131072;
+  # upstream ships Splash releases weeks before LM Studio bundles them; pinned like mobilebuildmcp in mcp.nix, its tap breaks the same way
+  splash = pkgs.stdenvNoCC.mkDerivation {
+    pname = "splash";
+    version = "1.9.1";
+    src = pkgs.fetchurl {
+      url = "https://github.com/incoai/splash/releases/download/1.9.1/splash-1.9.1-arm64-macos26.tar.gz";
+      # the digest GitHub lists for the release asset
+      hash = "sha256-ZxZoGatFO/L/oiLXf/UL++Hgjnt8VKEAo2Bv4cFY35Q=";
+    };
+    dontBuild = true;
+    # the release is ad-hoc signed and bundles its own Python; fixup would rewrite both
+    dontFixup = true;
+    # the launcher the vendor's Homebrew formula writes
+    installPhase = ''
+      runHook preInstall
+      mkdir -p $out/bin $out/share/zsh/site-functions
+      cp -R . $out/libexec
+      cat > $out/bin/splash <<EOF
+      #!/bin/sh
+      export PYTHONDONTWRITEBYTECODE=1
+      exec "$out/libexec/python/bin/python3" -s -u "$out/libexec/install/launcher.py" "\$@"
+      EOF
+      chmod +x $out/bin/splash
+      ln -s $out/libexec/install/completions/_splash $out/share/zsh/site-functions/_splash
+      runHook postInstall
+    '';
+  };
+  # serves LM Studio's GGUF, draft and vision projector on Splash's default port 8000; LM Studio must hold no model then, 48 GB fit one
+  splashQwen = pkgs.writeShellScriptBin "splash-qwen" ''
+    exec ${splash}/bin/splash serve --model unsloth/qwen4-35b-a3b \
+      --model-dir "$HOME/.lmstudio/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf" \
+      --draft-model "$HOME/.lmstudio/models/incoai/Qwen4-35B-A3B-DFlash2" \
+      --mmproj "$HOME/.lmstudio/models/unsloth/Qwen4-35B-A3B-GGUF/mmproj-F32.gguf" \
+      --max-context ${toString contextLength} --max-concurrent-requests 3 "$@"
+  '';
+  # Splash downloads Meta's INT4 and its DFlash2 draft into ~/.cache/huggingface; the served name avoids the ':' opencode splits model IDs on
+  splashGlimmer = pkgs.writeShellScriptBin "splash-glimmer" ''
+    exec ${splash}/bin/splash serve --model meta-models/Muse-Glimmer-1.5-30B-GGUF:INT4-Q4_K \
+      --served-model-name muse-glimmer-1.5 \
+      --max-context ${toString contextLength} --max-concurrent-requests 3 "$@"
+  '';
   # LM Studio's API has no field for these load settings and its UI rewrites the file, so a copy instead of a read-only link
   lmstudioDefaults =
     {
@@ -52,10 +93,9 @@ in
     package = null; # the Homebrew cask opencode-desktop delivers it
 
     settings = {
-      # Unsloth's calibrated build: closer to BF16 than LM Studio's static Q4_K_M, and needed fewer tokens
+      # Glimmer on atlas: a third of Qwen's time and a tenth of its tokens on the long agent task, and it debugged by cause (bench runs 13-15)
       # on kronos the Q8_0 of HuggingFaceSwarms/SmolSwarm-9B-GGUF, the quant its authors run
-      model =
-        if qwen then "lmstudio/unsloth/qwen4-35b-a3b" else lib.mkIf smolSwarm "lmstudio/smolswarm-9b";
+      model = if qwen then "splash/muse-glimmer-1.5" else lib.mkIf smolSwarm "lmstudio/smolswarm-9b";
       # OpenCode discovers LM Studio models on its own; only the overrides discovery cannot provide
       providers.lmstudio.models."unsloth/qwen4-35b-a3b" = lib.mkIf qwen {
         limit = {
@@ -64,6 +104,32 @@ in
           output = 131072;
         };
       };
+      # splash-glimmer, or splash-qwen when started by hand; opencode's LM Studio provider discovers models through LM Studio's own API, which Splash lacks
+      providers.splash =
+        let
+          # a custom provider knows nothing about its models
+          model = {
+            limit = {
+              context = contextLength;
+              output = 131072;
+            };
+            capabilities = {
+              tools = true;
+              reasoning.supported = true;
+              input = [
+                "text"
+                "image"
+              ];
+            };
+          };
+        in
+        lib.mkIf qwen {
+          name = "Splash";
+          package = "@opencode/ai/providers/openai-compatible";
+          settings.baseURL = "http://127.0.0.1:8000/v1";
+          models."muse-glimmer-1.5" = model;
+          models."unsloth/qwen4-35b-a3b" = model;
+        };
       providers.lmstudio.models."smolswarm-9b" = lib.mkIf smolSwarm {
         limit = {
           context = smolSwarmContext;
@@ -90,6 +156,11 @@ in
           resource = "lmstudio";
           effect = "allow";
         }
+        {
+          action = "provider.use";
+          resource = "splash";
+          effect = "allow";
+        }
       ];
       # agent-rules.md as hard rules, a local model does not always follow them; opencode run --auto approves "ask"
       permissions = [
@@ -113,6 +184,29 @@ in
     };
 
     context = ./agent-rules.md;
+  };
+
+  # Splash needs an M3 or newer, kronos is an M2
+  home.packages = lib.mkIf qwen [
+    splash
+    splashGlimmer
+    splashQwen
+  ];
+
+  # always reachable like LM Studio; after 10 idle minutes Splash frees the weights (--idle-release) and the next request reloads them
+  launchd.agents.splash-glimmer = lib.mkIf qwen {
+    enable = true;
+    config = {
+      ProgramArguments = [ "${splashGlimmer}/bin/splash-glimmer" ];
+      RunAtLoad = true;
+      # restart after a crash, not after a stop; Splash exits 69 once its engine failed six times
+      KeepAlive.SuccessfulExit = false;
+      ThrottleInterval = 60;
+      # launchd throttles CPU and I/O of jobs without a type
+      ProcessType = "Interactive";
+      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/splash-glimmer.log";
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/splash-glimmer.log";
+    };
   };
 
   home.activation.lmstudioQwen = lib.mkIf qwen (lmstudioDefaults {
