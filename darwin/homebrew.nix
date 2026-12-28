@@ -107,5 +107,10 @@
       "WireGuard" = 1451685025;
       "Xcode" = 497799835;
     };
+
+    # Chrome has no checksum: force lifts --require-sha for its install, pin leaves upgrades to its own updater
+    extraConfig = ''
+      cask "google-chrome", args: { force: true }, pin: true
+    '';
   };
 }

@@ -182,7 +182,7 @@ follow it.
   the next switch abort, and so does an App Store app missing in `masApps`.
 - Configuration goes into a home-manager module (`programs.<name>`, search the
   [options](https://home-manager-options.extranix.com/)) in [`home/`](home/).
-- Casks without a checksum are refused.
+- Casks without a checksum are refused, except Chrome: it is pinned and updates itself.
 - Libraries such as `opencv` belong in a project's devShell (`flake.nix` +
   `.envrc` with `use flake`), not in the user profile.
 
