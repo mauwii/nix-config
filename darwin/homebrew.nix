@@ -73,7 +73,6 @@
       "blender"
       "brave-browser"
       "calibre"
-      "claude"
       "claude-code@latest"
       # used by Ghostty, VSCodium and the starship symbols
       "font-fira-code-nerd-font"
