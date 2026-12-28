@@ -57,6 +57,7 @@
       "eza"
       "git"
       "jq"
+      "libusb"
       # mas CLI for the shell; nix-darwin brings its own only for the activation
       "mas"
 
