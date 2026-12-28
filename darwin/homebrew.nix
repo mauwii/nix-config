@@ -95,6 +95,7 @@
     masApps = {
       "Amphetamine" = 937984704;
       "Dark Reader for Safari" = 1438243180;
+      "field-kit" = 1612653346;
       "iStat Menus" = 6499559693;
       # iWork with the iOS IDs: Apple took the old Mac apps (409…) off sale in 2026
       "Keynote" = 361285480;
