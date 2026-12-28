@@ -18,11 +18,11 @@ let
   # upstream ships Splash releases weeks before LM Studio bundles them; pinned like mobilebuildmcp in mcp.nix, its tap breaks the same way
   splash = pkgs.stdenvNoCC.mkDerivation {
     pname = "splash";
-    version = "1.9.1";
+    version = "1.9.3";
     src = pkgs.fetchurl {
-      url = "https://github.com/incoai/splash/releases/download/1.9.1/splash-1.9.1-arm64-macos26.tar.gz";
+      url = "https://github.com/incoai/splash/releases/download/1.9.3/splash-1.9.3-arm64-macos26.tar.gz";
       # the digest GitHub lists for the release asset
-      hash = "sha256-ZxZoGatFO/L/oiLXf/UL++Hgjnt8VKEAo2Bv4cFY35Q=";
+      hash = "sha256-1q8h7bJpKQsobCcLHl+ehmVh9JxW62X34V4+1tGxl1Y=";
     };
     dontBuild = true;
     # the release is ad-hoc signed and bundles its own Python; fixup would rewrite both
