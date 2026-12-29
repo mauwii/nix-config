@@ -15,5 +15,6 @@
     mutableSettings = true;
     # stops Claude's file tools and commands like cat, not a script that opens the file itself
     settings.permissions.deny = [ "Read(~/.local/github-mcp-token)" ];
+    context = ./agent-rules.md;
   };
 }
