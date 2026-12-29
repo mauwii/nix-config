@@ -6,6 +6,19 @@
 {
   nixpkgs.hostPlatform = "aarch64-darwin";
   nixpkgs.config.allowUnfree = true;
+  nixpkgs.overlays = [
+    (_: prev: {
+      # for colima, clang 23 rejects the pointer type; the build fails once nixpkgs has the fix, then remove: https://github.com/NixOS/nixpkgs/pull/607718
+      gfxstream = prev.gfxstream.overrideAttrs (old: {
+        postPatch = old.postPatch + ''
+          substituteInPlace host/gl/glestranslator/EGL/MacNative.m \
+            --replace-fail 'IOSurfaceRef* surface = (IOSurfaceRef*)iosurface;' 'IOSurfaceRef surface = (IOSurfaceRef)iosurface;'
+        '';
+      });
+      # for the debugpy and vscode-lldb extensions, lldb 23 does not build; remove once nixpkgs-unstable has https://github.com/NixOS/nixpkgs/pull/567008
+      lldb = prev.lldb_22;
+    })
+  ];
 
   # Determinate Nix manages the Nix daemon and /etc/nix/nix.conf itself,
   # so nix-darwin must not touch them. Custom Nix settings belong in

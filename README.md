@@ -14,7 +14,7 @@ Nix configures, Homebrew delivers the programs, both declared here.
 | Path | Purpose |
 | --- | --- |
 | [`flake.nix`](flake.nix) | Inputs (nixpkgs-unstable, nix-darwin, home-manager, nix-homebrew; agent plugins superpowers, ponytail, caveman), user, one configuration per Mac |
-| [`darwin/configuration.nix`](darwin/configuration.nix) | System settings: user, shells, firewall, automatic macOS updates |
+| [`darwin/configuration.nix`](darwin/configuration.nix) | System settings: user, shells, firewall, automatic macOS updates; temporary fixes for packages that nixpkgs cannot build |
 | [`darwin/homebrew.nix`](darwin/homebrew.nix) | Homebrew itself, formulae, casks and App Store apps |
 | [`hosts/atlas.nix`](hosts/atlas.nix) | M4 Max: host name, CleanMyMac with license (cask), GPU memory limit of 40 GiB (launchd daemon) |
 | [`hosts/kronos.nix`](hosts/kronos.nix) | M2 Max: host name, CleanMyMac from the App Store |
